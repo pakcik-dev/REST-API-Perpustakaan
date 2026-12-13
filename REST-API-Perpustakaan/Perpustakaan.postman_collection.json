@@ -1,0 +1,421 @@
+{
+  "info": {
+    "name": "REST API Perpustakaan - Praktikum 9 dan 10",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost/api"
+    },
+    {
+      "key": "api_key",
+      "value": "abc123"
+    },
+    {
+      "key": "id_uji",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "01 - GET Detail Buku",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-API-Key",
+            "value": "{{api_key}}"
+          }
+        ],
+        "url": "{{base_url}}/buku.php?id=1"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200));",
+              "pm.test('Isi JSON sesuai harapan', () => { const data=pm.response.json(); pm.expect(Number(data.id)).to.eql(1); pm.expect(data.judul).to.eql('Dasar Pemrograman'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 - GET Semua Buku",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-API-Key",
+            "value": "{{api_key}}"
+          }
+        ],
+        "url": "{{base_url}}/buku.php"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200));",
+              "pm.test('Isi JSON sesuai harapan', () => { const data=pm.response.json(); pm.expect(data).to.be.an('array'); pm.expect(data.some(b => Number(b.id) === 1)).to.be.true; });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 GET semua anggota",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-API-Key",
+            "value": "{{api_key}}"
+          }
+        ],
+        "url": "{{base_url}}/anggota.php"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200));",
+              "pm.test('Isi JSON sesuai harapan', () => { const data=pm.response.json(); pm.expect(data).to.be.an('array'); pm.expect(data.some(a=>Number(a.id)===1 && a.nama==='Putra')).to.be.true; });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 GET semua peminjaman",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-API-Key",
+            "value": "{{api_key}}"
+          }
+        ],
+        "url": "{{base_url}}/peminjaman.php"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200));",
+              "pm.test('Isi JSON sesuai harapan', () => { const data=pm.response.json(); pm.expect(data).to.be.an('array'); pm.expect(data.some(p=>Number(p.anggota_id)===1)).to.be.true; });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 GET riwayat Putra",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-API-Key",
+            "value": "{{api_key}}"
+          }
+        ],
+        "url": "{{base_url}}/peminjaman.php?anggota_id=1"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200));",
+              "pm.test('Isi JSON sesuai harapan', () => { const data=pm.response.json(); pm.expect(data).to.be.an('array'); pm.expect(data.length).to.be.at.least(2); pm.expect(data.every(p=>p.nama==='Putra')).to.be.true; pm.expect(data.map(p=>Number(p.id))).to.include.members([1,3]); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 GET ID tidak ada",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-API-Key",
+            "value": "{{api_key}}"
+          }
+        ],
+        "url": "{{base_url}}/buku.php?id=999"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 404', () => pm.response.to.have.status(404));",
+              "pm.test('Isi JSON sesuai harapan', () => { const data=pm.response.json(); pm.expect(data.error).to.eql('Data tidak ditemukan'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 POST judul kosong",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-API-Key",
+            "value": "{{api_key}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/buku.php",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"judul\": \"\",\n  \"penulis\": \"Bayu\",\n  \"tahun\": 2025\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 400', () => pm.response.to.have.status(400));",
+              "pm.test('Isi JSON sesuai harapan', () => { const data=pm.response.json(); pm.expect(data.error).to.eql('judul wajib diisi'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "08 POST tahun salah",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-API-Key",
+            "value": "{{api_key}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/buku.php",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"judul\": \"Buku Latihan\",\n  \"penulis\": \"Bayu\",\n  \"tahun\": 25\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 422', () => pm.response.to.have.status(422));",
+              "pm.test('Isi JSON sesuai harapan', () => { const data=pm.response.json(); pm.expect(data.error).to.include('Tahun'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "09 GET tanpa API key",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/buku.php"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 401', () => pm.response.to.have.status(401));",
+              "pm.test('Isi JSON sesuai harapan', () => { const data=pm.response.json(); pm.expect(data.error).to.eql('API key tidak valid'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "10 PATCH method salah",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "X-API-Key",
+            "value": "{{api_key}}"
+          }
+        ],
+        "url": "{{base_url}}/buku.php"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 405', () => pm.response.to.have.status(405));",
+              "pm.test('Isi JSON sesuai harapan', () => { const data=pm.response.json(); pm.expect(data.error).to.eql('Method tidak diizinkan'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "11 POST buku valid",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-API-Key",
+            "value": "{{api_key}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/buku.php",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"judul\": \"Buku Uji Postman\",\n  \"penulis\": \"Bayu\",\n  \"tahun\": 2025\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.unset('id_uji');"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 201', () => pm.response.to.have.status(201));",
+              "pm.test('Isi JSON sesuai harapan', () => { const data=pm.response.json(); pm.expect(data.pesan).to.eql('Data dibuat'); pm.expect(Number(data.id)).to.be.above(0); pm.collectionVariables.set('id_uji',String(data.id)); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "12 PUT buku uji",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "X-API-Key",
+            "value": "{{api_key}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/buku.php?id={{id_uji}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"judul\": \"Buku Uji Diubah\",\n  \"penulis\": \"Bayu\",\n  \"tahun\": 2026\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!pm.collectionVariables.get('id_uji')) { throw new Error('Jalankan request 11 terlebih dahulu'); }"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200));",
+              "pm.test('Isi JSON sesuai harapan', () => { const data=pm.response.json(); pm.expect(data.pesan).to.eql('Data diubah'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "13 DELETE buku uji",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "X-API-Key",
+            "value": "{{api_key}}"
+          }
+        ],
+        "url": "{{base_url}}/buku.php?id={{id_uji}}"
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!pm.collectionVariables.get('id_uji')) { throw new Error('Jalankan request 11 terlebih dahulu'); }"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200));",
+              "pm.test('Isi JSON sesuai harapan', () => { const data=pm.response.json(); pm.expect(data.pesan).to.eql('Data dihapus'); pm.collectionVariables.unset('id_uji'); });"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
