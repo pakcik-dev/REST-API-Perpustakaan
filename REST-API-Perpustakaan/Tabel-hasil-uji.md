@@ -20,7 +20,7 @@ Tanggal pengujian manual: 13 Desember 2026 (WITA). Hasil aktual berdasarkan tang
 |12|PUT ubah buku ID 4|200 dan pesan berhasil|200 OK; Data diubah (13 ms)|Lulus|
 |13|DELETE buku ID 4|200 dan pesan berhasil|200 OK; Data dihapus (30 ms)|Lulus|
 
-Bukti tambahan: setelah POST, phpMyAdmin menunjukkan empat buku termasuk buku uji ID 4. Setelah DELETE, tabel kembali berisi tiga buku awal. Status 4xx merupakan hasil yang benar pada skenario negatif. ID buku baru dapat berubah apabila pengujian diulang.
+ setelah POST, phpMyAdmin menunjukkan empat buku termasuk buku uji ID 4. Setelah DELETE, tabel kembali berisi tiga buku awal. Status 4xx merupakan hasil yang benar pada skenario negatif. ID buku baru dapat berubah apabila pengujian diulang.
 
 ## cURL
 
